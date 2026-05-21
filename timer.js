@@ -147,7 +147,8 @@ function nextPhase() {
 
   if (phase === 'work') {
     sessionCount++;
-    totalFocusSeconds += CONFIG.work;
+    // totalFocusSeconds is already accumulated second-by-second in the tick
+    // loop, so we must not add CONFIG.work again here (would double-count).
     logSession('work', CONFIG.work);
     renderComplete('Focus session');
     phase = (sessionCount % CONFIG.longBreakAfter === 0) ? 'longBreak' : 'shortBreak';
@@ -201,8 +202,7 @@ function setupInput() {
         // partial work session — only log what was done
         const done = CONFIG.work - remaining;
         if (done > 0) {
-          totalFocusSeconds -= done;  // remove the seconds we accrued live
-          totalFocusSeconds += done;  // add back only completed portion (net 0 change — they already accrued)
+          // totalFocusSeconds already has the right value from the tick loop
           logSession('work(skip)', done);
         }
         sessionCount++;
